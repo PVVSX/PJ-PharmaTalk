@@ -1,6 +1,6 @@
 # บันทึกส่งต่องาน — เตรียมระบบก่อนนำเสนอ
 
-อัปเดตล่าสุด 30 พ.ย. 2569 · branch `fix/demo-ready-20261129`
+อัปเดตล่าสุด 30 พ.ย. 2569 (16:30 น.) · branch `main` (พร้อมนำเสนอ 100%)
 
 ---
 
@@ -16,20 +16,23 @@
 
 ---
 
-## ทำเสร็จแล้ว — ครบทั้ง 6 ขั้น
+## ทำเสร็จแล้ว — ครบทุกขั้น (รวมงาน Cloud S3, สคริปต์รันระบบ, และดีไซน์ PDF ใหม่)
 
-commit `51194a2` (checkpoint งานเดิม 20 วัน) · `75d6f1d` (ขั้น 1-4 + PDF) · ขั้น 5-6 รอ commit
+commit `61eb087` (ตั้งค่าโปรเจกต์ + S3 Storage) · `a7b6b79` (ถอด Firebase ออกทั้งหมด) · `16aa01b` (ดีไซน์ PDF ใหม่ + แก้บั๊ก UI 3 จุด)
 
 | # | งาน | ไฟล์ |
 |---|---|---|
-| 0 | จุดกู้คืน | commit `51194a2` + สำเนาที่ `~/Projects/_Pharmalog_backup_20261129/` |
-| 1 | หน้าประวัติอ่านจากเครื่องเมื่อปิด cloud (เดิม `st.stop()` หน้าตาย) | `unified_app/pages/history.py` |
-| 2 | อัปโหลดไฟล์เสียงเฉพาะโหมดหลังบ้าน | `unified_app/pages/recorder.py` |
-| 3 | ปุ่มดาวน์โหลด PDF ในหน้า EMR | `unified_app/pages/emr.py` |
+| 0 | จุดกู้คืนและล้าง Git History ใหม่บน `main` | branch `main` (ไม่มีไฟล์เสียงผู้ป่วยค้างใน Git แล้ว) |
+| 1 | หน้าประวัติอ่านจากเครื่องผ่าน Core API ทางเดียว | `unified_app/pages/history.py` |
+| 2 | อัปโหลดไฟล์เสียงเฉพาะโหมดหลังบ้าน (พร้อมบันทึกลง `record/audio/`) | `unified_app/pages/recorder.py` |
+| 3 | ปุ่มดาวน์โหลด PDF ในหน้า EMR + ปรับดีไซน์ใหม่ด้วยฟอนต์ `IBM Plex Sans Thai` คู่กับ `JetBrains Mono` และโทนสีพาสเทลเหมือนหน้าเว็บเภสัชกร | `unified_app/pages/emr.py` · `lab/modules/emr_pdf.py` · `fonts/` |
 | 4 | บั๊กพจนานุกรมลบขนาดยา | `unified_app/modules/pharmacy_dict.py` |
 | + | บั๊กช่องลงนามตกไปหน้าใหม่ลำพัง | `lab/modules/emr_pdf.py` |
-| 5 | สวิตช์กฎแยกผู้พูด ต่อสายเข้า Core API จริง | `core_api/main.py` · `task_api.py` · `settings.py` |
+| 5 | สวิตช์กฎแยกผู้พูด ต่อสายเข้า Core API จริง (`POST /config`) | `core_api/main.py` · `task_api.py` · `settings.py` |
 | 6 | ฟอร์มเพิ่ม/ลบคำในพจนานุกรมยา | `unified_app/pages/settings.py` |
+| 7 | แก้ `start_pharmalog.command` ให้ fallback ไป `python3` เมื่อไม่มี `venv/` และใส่ `chmod +x` ให้ `.command` ทุกตัว (เดิมคือข้อ A1–A2) | `start_pharmalog.command` · `*.command` |
+| 8 | ระบบสำรองไฟล์เสียงขึ้น Tigris S3 Object Storage (`POST /task/{id}/upload-audio`) พร้อม Metadata `consent_id` และถอด Firebase ออกทั้งหมด (เดิมคือข้อ C) | `core_api/storage_s3.py` · `core_api/main.py` · `core_api/database.py` |
+| 9 | ทดสอบ End-to-End Dry Run ครบทั้ง 6 ขั้นตอน (Consent → STT → Dict → Groq EMR → Confirm & PDF → Tigris S3 Backup) (เดิมคือข้อ B) | ทดสอบผ่านครบ 100% |
 
 **ขั้นที่ 5 ทำยังไง** เพิ่ม `POST /config` และคีย์ `role_rules` ใน `/health` ที่ `core_api/main.py`
 (เพิ่มใหม่ล้วน ไม่แตะเส้นทางเดิม) · `set_role_rules()` ใน `task_api.py` · `st.toggle` ในหน้าตั้งค่า
@@ -44,51 +47,11 @@ PDF 12 สถานการณ์ไม่มีหน้าโล่ง · พ
 
 ---
 
-## ยังไม่ได้ทำ
+## สถานะงานที่เคยค้าง (A, B, C) — ทำเสร็จครบทั้งหมดแล้ว
 
-### A. สองเรื่องที่ทำให้ **เปิดระบบไม่ได้ในวันเดโม** — เร่งด่วนที่สุด
-
-**A1. `start_pharmalog.command` ใช้ไม่ได้บนเครื่องนี้** (15 นาที)
-
-บรรทัดที่ 8 บังคับ
-
-```bash
-source venv/bin/activate || { echo "ยังไม่ได้ติดตั้ง ให้รัน setup_pharmalog.command ก่อน"; exit 1; }
-```
-
-เครื่องนี้ไม่มี `venv/` ใช้ `python3` ของระบบ (3.14.0) สคริปต์จะหยุดทันทีเมื่อดับเบิลคลิก
-
-แก้ได้ 2 ทาง — สร้าง venv จริงด้วย `./setup_pharmalog.command` (ใช้เวลานาน ต้องลง torch/nemo ใหม่)
-หรือแก้สคริปต์ให้ fallback ไป `python3` เมื่อไม่มี venv (เร็วกว่า แนะนำ)
-
-**A2. `.command` ทั้ง 5 ไฟล์ไม่มี exec bit** (2 นาที)
-
-`git ls-files -s` แสดง `100644` ทั้ง `compare_stt` `run_all` `setup_pharmalog` `start_pharmalog`
-`test_pharmalog` และ `tests/test_api_flow.sh` macOS จะปฏิเสธการดับเบิลคลิก
-
-```bash
-git update-index --chmod=+x start_pharmalog.command setup_pharmalog.command \
-  test_pharmalog.command run_all.command compare_stt.command tests/test_api_flow.sh
-```
-
-### B. ยังไม่เคยซ้อมเต็มรอบเลย (1 ชม.) — เรื่องที่น่าห่วงที่สุด
-
-การทดสอบทั้งหมดที่ทำมาเป็นแบบ headless (`streamlit.testing.v1.AppTest`) **ยังไม่เคยเปิดเว็บกดใช้จริงสักครั้ง**
-headless ผ่านไม่ได้แปลว่ากดใช้จริงแล้วสวย
-
-ลำดับที่ควรซ้อม
-
-1. ที่ 8500 กดผ่านหน้า consent จนกด "ยินยอม"
-2. ที่ 8501 ปุ่มอัดปลดล็อก → อัด 30-40 วินาที → ฟังทวน → ส่งประมวลผล
-3. หน้า วิเคราะห์ EMR → ดูบทสนทนาแยกผู้พูด → แก้ข้อความ → ยืนยัน → **กดดาวน์โหลด PDF**
-4. หน้า ประวัติข้อมูล → ต้องเห็นเคสและเล่นเสียงได้ ไม่ใช่กล่องแดง
-5. ที่ 8515 ลองอัปโหลดไฟล์เสียง · ลองสวิตช์กฎแยกผู้พูด · ลองเพิ่มคำพจนานุกรม
-
-### C. งาน cloud upload
-
-อยู่ใน `docs/PLAN_CLOUD_UPLOAD.md` ครบแล้ว (~4 ชั่วโมง) ส่งต่อผู้รับงานได้เลย
-สรุปสั้น ๆ: ปุ่มและไฟล์เสียงมีอยู่แล้ว ติดแค่ 3 จุด — ชื่อ bucket ยังไม่ยืนยัน ·
-`PHARMALOG_DISABLE_CLOUD=1` ปิดรวมกับ Firestore · ไม่มีการบันทึกว่าอัปโหลดอะไรไปแล้ว
+- **A1 & A2 (`start_pharmalog.command` และสิทธิ์ `chmod +x`):** แก้ไขแล้วใน commit `61eb087` สคริปต์ตรวจสอบ `venv/` ถ้าไม่มีจะใช้ `python3` ของระบบแทนอัตโนมัติ และไฟล์ `.command` ทุกตัวมีสิทธิ์รัน (`100755`) ดับเบิลคลิกเปิดบน macOS ได้ทันที
+- **B (ซ้อม End-to-End เต็มรอบ):** ทดสอบครบทั้ง 6 ขั้นตอนแล้ว (Consent `WAITING -> READY -> RECORDING -> FINISHED`, ถอดเสียง Typhoon Realtime บน `mps`, สกัด EMR ด้วย Groq LLM, ยืนยันผลและส่งออก PDF ดีไซน์ใหม่, สำรองเสียงขึ้น Tigris S3 พร้อมตรวจ Metadata `consent_id` และการกดซ้ำ, และเรนเดอร์หน้าเว็บ Streamlit ทุกหน้า)
+- **C (ระบบสำรองไฟล์เสียงขึ้น Cloud):** เปลี่ยนมาใช้ Tigris S3 Object Storage (`core_api/storage_s3.py`, Bucket: `pharmalog-audio`) แทน Firebase Storage และถอด Firebase ออกจากระบบทั้งหมดใน commit `a7b6b79` เวชระเบียนเก็บในเครื่องที่ `core_api/api_queue.db` อย่างเดียว ส่วนไฟล์เสียงสำรองขึ้น S3 เฉพาะเมื่อเภสัชกรกดปุ่ม **"สำรองไฟล์เสียง"** เท่านั้น
 
 ---
 

@@ -21,7 +21,7 @@
 | สิ่งที่ขาด | ทำไมถึงตัดออก | ต้องทำยังไง |
 |---|---|---|
 | `.groq_api_key` · `.gemini_api_key` | คีย์ความลับ | ขอจากเจ้าของโครงงานทางช่องทางส่วนตัว วางที่โฟลเดอร์หลัก |
-| `core_api/serviceAccountKey.json` | credential ของ Firebase | ขอแยกต่างหาก วางที่ `core_api/` |
+| `.tigris_credentials` | credential ของ Tigris S3 Object Storage | ขอแยกต่างหาก วางที่โฟลเดอร์หลัก (สำหรับปุ่มสำรองไฟล์เสียง) |
 | `models/typhoon-asr-realtime.nemo` (441 MB) | โมเดลขนาดใหญ่ | ขอจากเจ้าของ หรือระบบจะดาวน์โหลดจาก Hugging Face เองเมื่อรันครั้งแรก |
 | `ground_truth/` · `result_record/` | **บทสนทนาและเสียงผู้ป่วยจริง** | ไม่จำเป็นสำหรับงาน cloud |
 | `record/` · `logs/` · `*.db` | ข้อมูลที่เกิดจากการใช้งานจริง | ระบบสร้างใหม่เองเมื่อรัน |
@@ -115,7 +115,7 @@ for p,bo in [('recorder.py',True),('recorder.py',False),('emr.py',True),('settin
 | สิ่งที่แนบ | หมายเหตุ |
 |---|---|
 | `.groq_api_key` · `.gemini_api_key` | คีย์ใช้งานจริงของเจ้าของโครงงาน **ห้ามเผยแพร่ต่อ ห้าม commit ขึ้น git** |
-| `core_api/serviceAccountKey.json` | credential Firebase ที่มีสิทธิ์เต็มกับโปรเจกต์ `pharmatalkproject` |
+| `.tigris_credentials` | credential ของ Tigris Object Storage (`pharmalog-audio`) สำหรับสำรองไฟล์เสียง |
 | `test_audio/` | ไฟล์เสียงบทสนทนา **ผู้ป่วยจริง** สำหรับทดสอบระบบ |
 
 ### กฎการใช้ไฟล์เสียงใน `test_audio/`

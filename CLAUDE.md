@@ -1,6 +1,6 @@
 # PharmaLog AI — project notes for Claude Code
 
-ระบบบันทึกบทสนทนาเภสัชกร-ผู้ป่วย → ถอดเสียง (Typhoon) → สรุปเวชระเบียน (Groq LLM) → เก็บผล (SQLite + Firestore)
+ระบบบันทึกบทสนทนาเภสัชกร-ผู้ป่วย → ถอดเสียง (Typhoon) → สรุปเวชระเบียน (Groq LLM) → เก็บผลในเครื่อง (SQLite) + สำรองไฟล์เสียงขึ้น S3 Object Storage (Tigris) เมื่อเภสัชกรกดเอง
 ตอบผู้ใช้เป็นภาษาไทย
 
 ## Components (macOS, Python 3.11 venv at ./venv — Python 3.13 does NOT work with NeMo)
@@ -17,7 +17,7 @@ Start everything: `./start_pharmalog.command` (reads `pharmalog.env`). Logs in `
 ## Settings (env vars, also in `pharmalog.env`)
 - `PHARMALOG_STT_ENGINE=whisper|realtime` — project default is **realtime** = typhoon-asr-realtime NeMo (user decision 2026-11-13, after the 22-file real-audio test: CER 42.8% vs Whisper 59.5%, RTF 0.022 vs 1.41 on CPU). `whisper` = `typhoon-ai/typhoon-whisper-large-v3` (model via `PHARMALOG_WHISPER_MODEL`) is an optional engine, kept for comparison (`WHISPER_TEST_GUIDE.md`).
 - `PHARMALOG_WHISPER_DEVICE=cpu|mps` (MPS was unreliable for Whisper in earlier tests)
-- `PHARMALOG_DISABLE_CLOUD=1` → no Firestore/Storage writes. **ALWAYS set this when testing.**
+- `PHARMALOG_DISABLE_STORAGE=0|1` → `0` allows explicit pharmacist audio backup to Tigris S3 (`core_api/storage_s3.py`, credentials in `.tigris_credentials`); `1` or unset disables S3 uploads. (Firebase/Firestore was completely removed in commit `a7b6b79`; all EMR records live locally in `core_api/api_queue.db`).
 - `PHARMALOG_CONSENT_TTL` (s, default 120), `PHARMALOG_RECORDING_MAX_S` (default 1800: stuck RECORDING → WAITING, consent 'abandoned'), `PHARMALOG_EMR_MODELS`, `PHARMALOG_EMR_DEADLINE_S`, `PHARMALOG_ROLE_RULES=0|1`, `PHARMALOG_HOST` (default 127.0.0.1)
 
 ## Tests
@@ -29,7 +29,7 @@ Start everything: `./start_pharmalog.command` (reads `pharmalog.env`). Logs in `
 ## Rules
 - Real patient audio: never upload anything to the cloud while testing; never commit/push `*.wav`, keys, `*.db`.
 - Do not `git push` or commit unless the user asks. Original files before the 2026-11-07 fixes: `_backup_before_fixes_20261107/`.
-- Secrets: `.groq_api_key`, `.gemini_api_key`, `core_api/serviceAccountKey.json` — never print them.
+- Secrets: `.groq_api_key`, `.gemini_api_key`, `.tigris_credentials` — never print them.
 - `qwen/qwen3.8-27b` IS a valid Groq model (listed in groq SDK 1.7).
 
 ## Facts learned while testing (2026-11-07)

@@ -12,9 +12,10 @@ Consent page (api.py) ──READY──▶ Recorder (Streamlit)
                                       ▼
                               Core API (core_api/main.py)
                                       │  background task
-                                      ├─▶ Typhoon ASR (+ พจนานุกรมแก้ชื่อยา)
-                                      ├─▶ Groq LLM สกัด EMR 6 ช่อง
-                                      └─▶ Firestore + Firebase Storage
+                                      ├─▶ Typhoon ASR (+ พจนานุกรมแก้ชื่อยา 5 ชั้น)
+                                      ├─▶ Groq LLM สกัด EMR 6 หมวด + แยกผู้พูด
+                                      ├─▶ บันทึกในเครื่อง (core_api/api_queue.db)
+                                      └─▶ (เมื่อเภสัชกรกดสำรอง) Tigris S3 Object Storage
 ```
 
 แอปนี้ไม่ได้รันโมเดลเอง งานถอดเสียงและสกัด EMR ทำใน Core API ส่วนหน้าจอแค่ส่งไฟล์และรอผลผ่าน `modules/task_api.py`
@@ -24,7 +25,7 @@ Consent page (api.py) ──READY──▶ Recorder (Streamlit)
 | ไฟล์ | ใช้สำหรับ | หน้าที่มี | ต้องผ่าน Consent |
 | --- | --- | --- | --- |
 | `unified_app/app.py` | Back-office / ทดสอบ | อัดเสียง, ประวัติข้อมูล, วิเคราะห์ EMR, ตั้งค่า | ไม่ต้อง (`is_backoffice = True`) |
-| `pharmacist_app.py` (root) | หน้าจอเภสัชกรหน้าร้าน | อัดเสียง, ประวัติข้อมูล | ต้อง (อ่านสถานะจาก `record/shared_state.json`) |
+| `pharmacist_app.py` (root) | หน้าจอเภสัชกรหน้าร้าน | อัดเสียง, วิเคราะห์ EMR, ประวัติข้อมูล | ต้อง (อ่านสถานะจาก Bridge API / `record/shared_state.json`) |
 
 ทั้งสองไฟล์ใช้หน้าใน `pages/` ชุดเดียวกัน
 
@@ -47,10 +48,10 @@ unified_app/
 │   ├── pharmacy_dict.py    # พจนานุกรมแก้ชื่อยา/ศัพท์การแพทย์ที่ถอดเสียงผิด
 │   └── emr_groq.py         # prompt + เรียก Groq สกัด EMR เป็น JSON
 └── pages/
-    ├── recorder.py         # อัดเสียง ส่งเข้า Core API และรายการไฟล์ที่บันทึก
-    ├── history.py          # ประวัติเคสจาก Firestore
-    ├── emr.py              # แสดง transcript และฟอร์ม EMR (อ่านอย่างเดียว)
-    └── settings.py         # สถานะระบบ: Core API, ASR, Groq key
+    ├── recorder.py         # อัดเสียง ส่งเข้า Core API, รายการไฟล์ในเครื่อง และปุ่มสำรองไฟล์เสียงขึ้น S3
+    ├── history.py          # ประวัติเคสจากฐานข้อมูลในเครื่องผ่าน Core API
+    ├── emr.py              # ตรวจทาน แก้ไข ยืนยันเวชระเบียน และดาวน์โหลดไฟล์ PDF
+    └── settings.py         # สถานะระบบ: Core API, ASR, S3 Storage, Groq key, กฎแยกผู้พูด, พจนานุกรมยา
 ```
 
 ข้อมูลที่ระบบเขียนลงเครื่อง (อยู่นอก `unified_app/`; `record/audio/`, `record/stt/` และ `core_api/temp_audio/` อยู่ใน `.gitignore` แล้ว):
@@ -77,6 +78,7 @@ core_api/
 4. ประวัติการจ่ายยา
 5. บันทึกทางการแพทย์
 6. คำแนะนำจากเภสัช
+7. ข้อควรระวังด้านความปลอดภัยของยา
 
 ## การตั้งค่า API Key
 
@@ -85,7 +87,7 @@ core_api/
 | บริการ | Environment variable | ไฟล์สำรอง | จำเป็น |
 | --- | --- | --- | --- |
 | Groq (สกัด EMR) | `GROQ_API_KEY` | `.groq_api_key` | ใช่ |
-| Firebase | `FIREBASE_CREDENTIALS` (path), `FIREBASE_STORAGE_BUCKET` | `core_api/serviceAccountKey.json` | สำหรับหน้า History และ Cloud backup |
+| Tigris S3 (สำรองไฟล์เสียง) | `PHARMALOG_S3_ENDPOINT`, `PHARMALOG_S3_BUCKET`, `PHARMALOG_S3_KEY`, `PHARMALOG_S3_SECRET` | `.tigris_credentials` | สำหรับปุ่มสำรองไฟล์เสียง (`PHARMALOG_DISABLE_STORAGE=0`) |
 | Core API URL | `PHARMALOG_CORE_API_URL` | ค่าเริ่มต้น `http://127.0.0.1:8080` | ไม่ |
 
 รัน `python setup_machine.py` ที่ root เพื่อสร้างไฟล์ key บนเครื่องใหม่ได้ อย่าเขียน key ลงในโค้ดหรือเอกสารใดๆ
@@ -116,9 +118,9 @@ streamlit run pharmacist_app.py
 - `pharmacy_dict.py`: เพิ่มคำที่ ASR ถอดผิดบ่อยได้ที่นี่
 - เปลี่ยนการทำงานภายในได้อิสระ ตราบใดที่ชื่อฟังก์ชันและรูปแบบค่าที่คืนยังเหมือนเดิม
 
-### Data — `record/`, `core_api/`, Firebase
+### Data — `record/`, `core_api/`, Tigris S3
 - ข้อมูลเสียงและ EMR เป็นข้อมูลสุขภาพของคนไข้ ห้าม commit ขึ้น git และห้ามแชร์นอกทีม
-- ผล EMR เก็บใน `core_api/api_queue.db` และ Firestore collection `patients_emr` ไฟล์เสียงถูกอัปโหลดไป Firebase Storage ที่ `recordings/`
+- ผล EMR เก็บไว้ในเครื่องร้านที่ `core_api/api_queue.db` อย่างเดียว ส่วนไฟล์เสียงจะถูกสำรองไปที่ Tigris S3 Object Storage (`recordings/<YYYY-MM>/`) เฉพาะเมื่อเภสัชกรกดปุ่มสำรองไฟล์เสียงด้วยตนเองเท่านั้น
 
 ## ขั้นตอนเพิ่มฟีเจอร์ใหม่
 

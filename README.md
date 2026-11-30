@@ -10,8 +10,8 @@ PharmaLog AI: ระบบสรุปบทสนทนาเภสัชกร
 
 ### ขั้นตอนที่ 1: โคลนโค้ดจาก Git
 ```bash
-git clone https://github.com/PVVSX/PharmaLog.git
-cd PharmaLog
+git clone https://github.com/PVVSX/PJ-PharmaTalk.git
+cd PJ-PharmaTalk
 ```
 
 ### ขั้นตอนที่ 2: แตกไฟล์ ZIP Assets ลงในโฟลเดอร์โปรเจกต์
@@ -67,12 +67,12 @@ cd PharmaLog
  Realtime, ตัดช่วง ≤25 วิ)
                           │
                           ▼
-     หน้า "วิเคราะห์ EMR": เภสัชกรตรวจทาน แก้ไข และยืนยัน  →  (ถ้าเปิด Cloud) Firebase Firestore
+     หน้า "วิเคราะห์ EMR": เภสัชกรตรวจทาน แก้ไข ยืนยัน และดาวน์โหลด PDF  →  (เมื่อกดสำรองเสียง) Tigris S3 Storage
 ```
 
 1. **Unified Application (`unified_app/app.py` — พอร์ต 8515) — หลังบ้าน:**
-   - อัดเสียงได้ทันทีโดยไม่ต้องรอ consent
-   - หน้า **อัดเสียง** (อัด → ฟังทวน → ส่งประมวลผล → ลองใหม่ได้ถ้าผิดพลาด), **วิเคราะห์ EMR** (ตรวจทาน/แก้ไข/ยืนยัน, ดูข้อความดิบและคำที่พจนานุกรมแก้), **ประวัติข้อมูล** (ดึงจาก Firestore เมื่อเปิด Cloud), **ตั้งค่า** (สถานะ Core API, โมเดลถอดเสียง, Cloud, Groq)
+   - อัดเสียงได้ทันทีโดยไม่ต้องรอ consent และอัปโหลดไฟล์เสียง `.wav` ที่มีอยู่แล้วเข้าประมวลผลได้
+   - หน้า **อัดเสียง** (อัด → ฟังทวน → ส่งประมวลผล → สำรองไฟล์เสียงขึ้น Tigris S3 เมื่อต้องการ), **วิเคราะห์ EMR** (ตรวจทาน/แก้ไข/ยืนยัน, ดาวน์โหลด PDF, ดูข้อความดิบและคำที่พจนานุกรมแก้), **ประวัติข้อมูล** (อ่านจากฐานข้อมูลในเครื่องผ่าน Core API), **ตั้งค่า** (สถานะ Core API, โมเดลถอดเสียง, S3 Storage, Groq, สวิตช์กฎแยกผู้พูด, พจนานุกรมยาเพิ่มเติม)
 
 2. **Pharmacist Portal (`pharmacist_app.py` — พอร์ต 8501) — หน้าร้าน:**
    - ปุ่มอัดเสียงล็อกจนกว่าคนไข้จะกดยินยอม และตัวอัดต้องได้สถานะ `RECORDING` จาก Bridge ก่อนจึงจะเริ่มอัด
@@ -85,9 +85,9 @@ cd PharmaLog
    - `GET /api/consents` ดูรายการความยินยอม
 
 4. **Core Processing API (`core_api/main.py` — พอร์ต 8080):**
-   - `POST /upload-audio` (ตรวจไฟล์ ถ้าไม่ใช่เสียงหรือว่างเปล่าตอบ 400), `GET /task/{id}`, `GET /tasks`, `POST /task/{id}/retry`, `POST /task/{id}/confirm`, `GET /health`
+   - `POST /upload-audio` (ตรวจไฟล์ ถ้าไม่ใช่เสียงหรือว่างเปล่าตอบ 400), `GET /task/{id}`, `GET /tasks`, `POST /task/{id}/retry`, `POST /task/{id}/confirm`, `POST /task/{id}/upload-audio`, `POST /config`, `GET /health`
    - เก็บไฟล์เสียงไว้จนกว่างานจะสำเร็จ จึงกดลองใหม่ได้; ถ้าเซิร์ฟเวอร์ปิดกลางงาน งานค้างจะถูกตั้งเป็น ERROR ตอนเปิดใหม่
-   - เขียน Firestore เฉพาะเมื่อไม่ได้ตั้ง `PHARMALOG_DISABLE_CLOUD=1`
+   - เวชระเบียนเก็บไว้ในเครื่อง (`core_api/api_queue.db`) เท่านั้น ส่วนไฟล์เสียงจะสำรองขึ้น Object Storage แบบ S3 (`core_api/storage_s3.py`) เฉพาะเมื่อเภสัชกรกดปุ่มสำรองไฟล์เสียงและตั้ง `PHARMALOG_DISABLE_STORAGE=0`
 
 ---
 
@@ -101,7 +101,7 @@ cd PharmaLog
    - มีระบบ Ablation Study สำหรับเปิด/ปิดฟังก์ชันย่อย: ระบบแก้คำศัพท์ยา (Pharmacy Dict), ระบบแยกบทบาทผู้พูด, และระบบจัดแชต
    - **ระบบเลือกโมเดล EMR แบบอิสระ:** เลือกประมวลผลพร้อมกันหลายโมเดลได้ เช่น GPT-OSS-120B, Qwen3 และ Gemini 2.5 Flash (บัญชี Groq ปัจจุบันใช้ LLaMA 3.3 70B ไม่ได้แล้ว)
    - ใช้พจนานุกรมยาชุดเดียวกับระบบหลัก (`unified_app/modules/pharmacy_dict.py`)
-   - **ระบบออกเอกสารเวชระเบียน PDF:** ออกแบบใหม่ด้วยฟอนต์ Kanit จัดวางหน้าเวชระเบียนอย่างเป็นทางการ และมีปุ่มดาวน์โหลดทันที
+   - **ระบบออกเอกสารเวชระเบียน PDF:** ออกแบบด้วยฟอนต์ไม่มีหัวสมัยใหม่ `IBM Plex Sans Thai` คู่กับฟอนต์โค้ด `JetBrains Mono` และโทนสีพาสเทลอ่อนเหมือนหน้าเว็บเภสัชกร พร้อมปุ่มดาวน์โหลดทันทีทั้งในหน้าวิเคราะห์ EMR และใน Lab
 
 2. **แท็บ 2: การประเมินผลเทียบชุดข้อมูลอ้างอิง (Ground Truth Evaluation):**
    - เชื่อมต่อคลังเฉลย 25 เคสทางการแพทย์สำหรับการวัดผลความแม่นยำ
@@ -144,9 +144,9 @@ PharmaLog/
 │   └── pages/                  # หน้าบันทึกเสียง, ประวัติ, เวชระเบียน EMR, ตั้งค่า
 │
 ├── core_api/                   # FastAPI Backend Server (พอร์ต 8080)
-│   ├── main.py                 # API Endpoints (Upload, Task, Health)
-│   ├── database.py             # จัดการคิวงาน SQLite
-│   ├── firebase_config.py      # เชื่อมต่อ Firestore & Storage
+│   ├── main.py                 # API Endpoints (Upload, Task, Confirm, Upload-Audio, Config, Health)
+│   ├── database.py             # จัดการคิวงานและเวชระเบียน SQLite (api_queue.db)
+│   ├── storage_s3.py           # สำรองไฟล์เสียงขึ้น S3 Object Storage (Tigris/B2/R2/MinIO)
 │   └── requirements.txt        # ไลบรารีสำหรับ Core API
 │
 ├── lab/                        # ระบบห้องปฏิบัติการทดสอบ (พอร์ต 8525)
@@ -154,9 +154,9 @@ PharmaLog/
 │   ├── pipeline.py             # เอนจินถอดเสียงและ Ablation
 │   ├── emr_models.py           # เอนจินสกัด EMR หลายโมเดล
 │   ├── requirements.txt        # ไลบรารีสำหรับ Lab
-│   └── modules/                # โมดูล PDF (Kanit), Prompt EMR, ฐานข้อมูลยา
+│   └── modules/                # โมดูล PDF (IBM Plex Sans Thai + JetBrains Mono), Prompt EMR, ฐานข้อมูลยา
 │
-├── fonts/                      # แบบอักษรภาษาไทย Kanit สำหรับเอกสาร PDF
+├── fonts/                      # แบบอักษรภาษาไทย IBM Plex Sans Thai, JetBrains Mono, Kanit, Sarabun สำหรับ PDF
 ├── ground_truth/               # ชุดข้อมูลเฉลยบทสนทนาอ้างอิง 25 เคส
 ├── tests/                      # stt_compare.py, choose_engine.py, e2e_check.py (+ สคริปต์เก่า)
 ├── start_pharmalog.command     # เปิดทั้งระบบ (macOS)
@@ -193,7 +193,7 @@ PharmaLog/
 | `PHARMALOG_STT_ENGINE` | `realtime` | `whisper` หรือ `realtime` |
 | `PHARMALOG_WHISPER_MODEL` | `typhoon-ai/typhoon-whisper-large-v3` | รุ่น Whisper จาก Hugging Face |
 | `PHARMALOG_WHISPER_DEVICE` | `cuda` ถ้ามี ไม่งั้น `cpu` | `cpu` / `mps` / `cuda` (MPS เคยไม่เสถียรกับ Whisper) |
-| `PHARMALOG_DISABLE_CLOUD` | (ว่าง) | `1` = ไม่เขียน Firestore/Storage — **ต้องตั้งทุกครั้งที่ทดสอบ** |
+| `PHARMALOG_DISABLE_STORAGE` | `0` (ใน pharmalog.env) | `0` = เปิดให้เภสัชกรกดสำรองไฟล์เสียงขึ้น S3 ได้ · `1` หรือไม่ตั้ง = ปิด |
 | `PHARMALOG_CONSENT_TTL` | `120` | วินาทีที่ consent ใช้ได้ก่อนเริ่มอัด |
 | `PHARMALOG_RECORDING_MAX_S` | `1800` | ปลดสถานะ RECORDING ที่ค้าง (เช่นปิดเบราว์เซอร์กลางคัน) |
 | `PHARMALOG_ROLE_RULES` | `1` (ใน pharmalog.env) | ใช้กฎตรวจผู้พูดเสริม LLM (ทดสอบแล้วแม่นกว่า: 0.82 vs 0.74) |
@@ -226,7 +226,7 @@ PHARMALOG_DISABLE_CLOUD=1 python tests/e2e_check.py   # ทดสอบทั้
 
 ไฟล์ที่มีความอ่อนไหวจะไม่ถูกบันทึกลง Git Repository:
 - ไฟล์ API Keys: `.groq_api_key`, `.gemini_api_key`
-- ไฟล์กุญแจบริการ: `core_api/serviceAccountKey.json`
+- ไฟล์กุญแจ Object Storage (Tigris S3): `.tigris_credentials`
 - ไฟล์ไบนารีโมเดลขนาดใหญ่: `models/typhoon-asr-realtime.nemo`
 - ฐานข้อมูลและแคช: `*.db`, `lab/cache/`, `lab/cache_emr/`
 

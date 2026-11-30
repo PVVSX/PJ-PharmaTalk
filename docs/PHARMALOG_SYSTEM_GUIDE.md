@@ -1,6 +1,6 @@
 # PharmaLog AI System Guide: ระบบสรุปบทสนทนาเภสัชกรรมด้วยปัญญาประดิษฐ์
 
-> ปรับปรุงล่าสุด 2026-11-07 ให้ตรงกับระบบหลังการแก้ไข (consent ใหม่, STT 2 engine, EMR แบบแยกผู้พูดตามหมายเลขประโยค, หน้าตรวจทาน/ยืนยัน EMR)
+> ปรับปรุงล่าสุด 2026-11-30 ให้ตรงกับระบบล่าสุด (ถอด Firebase ออกทั้งหมด, เก็บเวชระเบียนในเครื่องที่ `api_queue.db`, สำรองไฟล์เสียงขึ้น Tigris S3 เมื่อเภสัชกรกดเอง, สวิตช์กฎแยกผู้พูด, พจนานุกรมยา และ PDF ดีไซน์ใหม่ด้วยฟอนต์ `IBM Plex Sans Thai` + `JetBrains Mono`)
 
 ## ภาพรวม
 
@@ -12,16 +12,16 @@
                                        ถอดเสียง → พจนานุกรมยา → Groq LLM สรุป EMR
                                                           │
                                                           ▼
-                                 หน้า "วิเคราะห์ EMR": ตรวจทาน แก้ไข ยืนยัน  → (ถ้าเปิด Cloud) Firestore
+                                 หน้า "วิเคราะห์ EMR": ตรวจทาน แก้ไข ยืนยัน และดาวน์โหลด PDF
 ```
 
 | ส่วนงาน | URL | หน้าที่ |
 |---|---|---|
 | Consent (คนไข้) | `http://localhost:8500` | หน้าขอความยินยอม + Bridge API (`/api/state`, `/api/consents`) |
 | เภสัชกร | `http://127.0.0.1:8501` | อัดได้เมื่อคนไข้ยินยอม, วิเคราะห์ EMR, ประวัติ |
-| หลังบ้าน | `http://127.0.0.1:8515` | อัดได้ทันที, วิเคราะห์ EMR, ประวัติ, ตั้งค่า |
+| หลังบ้าน | `http://127.0.0.1:8515` | อัดได้ทันที (+ อัปโหลดไฟล์เสียงทดสอบ), วิเคราะห์ EMR, ประวัติ, ตั้งค่า |
 | Core API | `http://127.0.0.1:8080/docs` | Swagger UI |
-| Health | `http://127.0.0.1:8080/health` | สถานะโมเดลถอดเสียง (`asr_loaded`, `stt_engine`, `stt_device`, `cloud_enabled`) |
+| Health | `http://127.0.0.1:8080/health` | สถานะโมเดลถอดเสียง (`asr_loaded`, `stt_engine`, `stt_device`, `role_rules`, `audio_storage`) |
 
 ## วิธีรันระบบ
 
@@ -66,12 +66,14 @@ streamlit run unified_app/app.py --server.address 127.0.0.1 --server.port 8515  
 
 | Method | Path | หน้าที่ |
 |---|---|---|
-| GET | `/health` | สถานะโมเดลและ Cloud |
+| GET | `/health` | สถานะโมเดลถอดเสียง, `role_rules`, และ `audio_storage` |
+| POST | `/config` | เปิด/ปิดกฎช่วยแยกบทบาทผู้พูด (`{"role_rules": true/false}`) มีผลกับงานถัดไปทันที |
 | POST | `/upload-audio` | multipart `file` (+ `consent_id`, `source`) → `task_id`; ไฟล์ว่าง/ไม่ใช่เสียง → 400 |
-| GET | `/task/{id}` | สถานะ + `stt_text`, `raw_stt_text`, `stt_meta`, `emr_json`, `confirmed_emr_json`, `can_retry` |
+| GET | `/task/{id}` | สถานะ + `stt_text`, `raw_stt_text`, `stt_meta`, `emr_json`, `confirmed_emr_json`, `audio_cloud_path`, `can_retry` |
 | GET | `/tasks?limit=20` | งานล่าสุด (ซ่อนงานทดสอบอัตโนมัติ เว้นแต่ `include_test=1`) |
 | POST | `/task/{id}/retry` | ลองใหม่เฉพาะงาน `ERROR` |
 | POST | `/task/{id}/confirm` | บันทึก EMR ที่เภสัชกรยืนยัน (body `{"emr": {...}}`) |
+| POST | `/task/{id}/upload-audio` | สำรองไฟล์เสียงของงานนั้นขึ้น S3 Object Storage (เฉพาะเมื่อเภสัชกรกดปุ่มสำรองเท่านั้น, กดซ้ำไม่อัปซ้ำ) |
 
 สถานะงาน: `UPLOADED` → `STT_PROCESSING` → `STT_DONE` → `EMR_PROCESSING` (→ `RETRYING_EMR_IN_10S`) → `COMPLETED` / `ERROR`
 
@@ -80,16 +82,16 @@ streamlit run unified_app/app.py --server.address 127.0.0.1 --server.port 8515  
 | ที่เก็บ | เนื้อหา |
 |---|---|
 | `record/pharmalog.db` | `consent_records` (consent_id, version, consented_at, recorded_at, status, task_id, audio_filename) และ `consent_events` (ประวัติทุกการเปลี่ยนสถานะ) |
-| `core_api/api_queue.db` | ตาราง `tasks` (สร้าง/เพิ่มคอลัมน์ใหม่อัตโนมัติ) |
+| `core_api/api_queue.db` | ตาราง `tasks` เก็บผลถอดเสียง เวชระเบียน และสถานะการสำรองไฟล์เสียง (สร้าง/เพิ่มคอลัมน์ใหม่อัตโนมัติ) |
 | `core_api/temp_audio/` | ไฟล์เสียงของงานที่ยังไม่สำเร็จ (ลบเมื่อสำเร็จ) |
 | `record/audio/`, `record/stt/` | ไฟล์เสียงที่อัดในเครื่องและข้อความถอดเสียง |
-| Firestore `patients_emr/{task_id}` | เมื่อเปิด Cloud เท่านั้น |
+| Tigris S3 `recordings/<YYYY-MM>/<ชื่อไฟล์>.wav` | สำรองไฟล์เสียงพร้อม Metadata `consent_id` เฉพาะเมื่อเภสัชกรกดปุ่ม "สำรองไฟล์เสียง" |
 
-## Cloud
+## ระบบสำรองไฟล์เสียง (S3 Object Storage)
 
-- Core API เขียนผล EMR ลง Firestore อัตโนมัติ **เมื่อไม่ได้ตั้ง** `PHARMALOG_DISABLE_CLOUD=1`
-- ไฟล์เสียงขึ้น Storage เฉพาะเมื่อผู้ใช้กดปุ่ม **อัปโหลด Cloud** เท่านั้น
-- ต้องมี `core_api/serviceAccountKey.json` (หรือ `FIREBASE_CREDENTIALS=path`) และตั้ง `FIREBASE_STORAGE_BUCKET` ถ้าไม่ใช่ค่าเดิม
+- เวชระเบียนเก็บไว้ในเครื่อง (`core_api/api_queue.db`) เท่านั้น ไม่ส่งออกนอกเครื่องอัตโนมัติ
+- ไฟล์เสียงจะถูกสำรองขึ้น S3 Object Storage (ค่าเริ่มต้นคือ Tigris `pharmalog-audio`) เฉพาะเมื่อเภสัชกรกดปุ่ม **สำรองไฟล์เสียง** ด้วยตนเอง และตั้ง `PHARMALOG_DISABLE_STORAGE=0` ใน `pharmalog.env`
+- ตั้งค่าคีย์ในไฟล์ `.tigris_credentials` ที่ root ของโปรเจกต์ (`PHARMALOG_S3_ENDPOINT`, `PHARMALOG_S3_BUCKET`, `PHARMALOG_S3_KEY`, `PHARMALOG_S3_SECRET`)
 
 ## โมเดล
 
