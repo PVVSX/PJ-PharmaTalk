@@ -1,0 +1,1090 @@
+/* ==========================================================================
+   PharmaLog AI Lab — Unified Pharmacist Portal Design System
+   Matches pharmacist_app.py & unified_app/assets/style.css:
+   Noto Sans Thai, soft sky / sunshine / mint palette, light glass sidebar,
+   white rounded cards with accent bars, and comfortable desktop sizing.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
+
+:root {
+  /* Pharmacist Portal / Consent Palette */
+  --ink: #1E3146;
+  --ink-2: #223349;
+  --ink-3: #7A8CA3;
+  --line: #E6EEF7;
+  --soft: #F2F6FB;
+  --sky: #8BC6FF;
+  --sky-500: #5AA8F5;
+  --sky-600: #4A8FD6;
+  --sky-50: #E8F3FF;
+  --sun: #FFC93D;
+  --sun-50: #FFF7D6;
+  --sun-ink: #8A6A00;
+  --mint: #6EDB9A;
+  --mint-50: #E8FDF0;
+  --mint-ink: #2E8A57;
+  --orange: #FFAD5A;
+  --orange-50: #FFF4E8;
+  --rose-50: #FFE9EC;
+  --rose-ink: #C2415A;
+  --btn-blue: #2563EB;
+  --btn-blue-2: #1D4ED8;
+
+  --blue: var(--sky-600);
+  --blue-dark: var(--btn-blue-2);
+  --green: var(--mint-ink);
+  --bg-color: #F7FAFF;
+  --bg-card: #FFFFFF;
+  --text-main: var(--ink);
+  --text-muted: #7A8CA3;
+  --grey-50: #F7FAFF;
+  --grey-100: #F2F6FB;
+  --grey-200: #E6EEF7;
+  --grey-300: #C8D6E8;
+  --grey-400: #9AAABD;
+  --grey-500: #7A8CA3;
+  --grey-600: #5A6B80;
+  --grey-700: #3A4C62;
+  --grey-800: #223349;
+  --green-500: #3AAD6E;
+  --green-600: #2E8A57;
+  --amber-500: #E5A91A;
+  --red-500: #E5536B;
+  --shadow-soft: 0 24px 64px rgba(34, 51, 73, 0.11), 0 8px 20px rgba(34, 51, 73, 0.07);
+  --shadow-card: 0 18px 56px rgba(34, 51, 73, 0.08), 0 6px 18px rgba(34, 51, 73, 0.05);
+  --font: 'Noto Sans Thai', -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+/* ── Base & Background ── */
+html, body {
+  background: var(--bg-color);
+  -webkit-font-smoothing: antialiased;
+}
+
+.stApp, [data-testid="stAppViewContainer"] {
+  background:
+    radial-gradient(560px circle at 0% 0%, rgba(224, 240, 255, 0.95), transparent 70%),
+    radial-gradient(620px circle at 100% 35%, rgba(255, 244, 214, 0.85), transparent 70%),
+    radial-gradient(520px circle at 30% 100%, rgba(232, 253, 240, 0.9), transparent 70%),
+    var(--bg-color) !important;
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font) !important;
+}
+
+.stApp, .stApp p, .stApp li, .stApp label, .stApp input, .stApp textarea, .stApp button,
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6,
+.stMarkdown, .markdown-text-container {
+  font-family: var(--font) !important;
+}
+
+code, pre {
+  font-family: var(--mono) !important;
+  font-size: 0.9rem !important;
+}
+
+::selection { background: rgba(139, 198, 255, 0.3); }
+
+/* ── Top Header & Toolbar ── */
+[data-testid="stHeader"],
+header[data-testid="stHeader"] {
+  background: transparent !important;
+  color: var(--text-main) !important;
+  z-index: 99999 !important;
+}
+[data-testid="stToolbar"] {
+  visibility: visible !important;
+  display: flex !important;
+  background: transparent !important;
+}
+[data-testid="stToolbarActions"], .stAppDeployButton, #MainMenu, footer {
+  display: none !important;
+  visibility: hidden !important;
+}
+[data-testid="stExpandSidebarButton"],
+[data-testid="collapsedControl"] {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: var(--sky-600) !important;
+  background: #FFFFFF !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 4px 12px rgba(34, 51, 73, 0.08) !important;
+  border-radius: 999px !important;
+  padding: 5px 9px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+[data-testid="stExpandSidebarButton"]:hover,
+[data-testid="collapsedControl"]:hover {
+  background: var(--sky-50) !important;
+  border-color: var(--sky-500) !important;
+}
+
+.main .block-container,
+[data-testid="stMainBlockContainer"],
+.block-container {
+  padding-top: 2.1rem !important;
+  padding-bottom: 3rem !important;
+  max-width: 1500px !important;
+}
+
+/* ── Material Symbols ── */
+span.material-symbols-rounded,
+.material-symbols-rounded {
+  font-family: 'Material Symbols Rounded' !important;
+  font-weight: normal !important;
+  font-style: normal !important;
+  font-size: 1.25rem;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* =========================================================================
+   Sidebar Styling — Light Glass Panel (matches Pharmacist App)
+   ========================================================================= */
+[data-testid="stSidebar"] {
+  min-width: 285px !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-right: 1px solid var(--line) !important;
+  box-shadow: 0 18px 60px rgba(34, 51, 73, 0.06);
+}
+[data-testid="stSidebar"] * {
+  color: var(--ink);
+}
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+  padding: 1.1rem 0.9rem 1.2rem !important;
+}
+[data-testid="stSidebar"] label p {
+  font-size: 0.92rem !important;
+  line-height: 1.4 !important;
+  font-weight: 600 !important;
+  color: var(--ink) !important;
+}
+[data-testid="stSidebar"] [data-testid="stTooltipIcon"] svg,
+[data-testid="stSidebar"] [data-testid="stTooltipHoverTarget"] svg {
+  color: var(--grey-500) !important;
+  fill: var(--grey-500) !important;
+}
+
+/* Sidebar Brand (Identical to Pharmacist App) */
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px;
+  margin-bottom: 4px;
+}
+.sidebar-logo-wrap {
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, var(--sky-500) 0%, var(--sky-600) 55%, #3AAD6E 130%);
+  border-radius: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(74, 143, 214, 0.28);
+  flex-shrink: 0;
+}
+[data-testid="stSidebar"] .sidebar-logo-wrap .material-symbols-rounded {
+  color: #FFFFFF !important;
+  font-size: 2rem !important;
+}
+.sidebar-brand-text {
+  display: flex;
+  flex-direction: column;
+}
+.sidebar-brand-title {
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--ink) !important;
+}
+[data-testid="stSidebar"] .sidebar-brand-sub {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #7A8CA3 !important;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 12px 6px;
+}
+
+[data-testid="stSidebar"] .sidebar-section-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #7A8CA3 !important;
+  margin: 10px 0 7px 8px;
+  text-transform: uppercase;
+}
+
+/* Sidebar Radio & Toggle Controls (Light Pill Cards) */
+[data-testid="stSidebar"] [role="radiogroup"] {
+  gap: 6px !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label {
+  background: var(--soft) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  padding: 8px 12px !important;
+  margin: 0 !important;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  width: 100% !important;
+  cursor: pointer !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {
+  background: var(--sky-50) !important;
+  border-color: #B7D9FF !important;
+  transform: translateX(2px);
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+  background: linear-gradient(90deg, var(--btn-blue), var(--btn-blue-2)) !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22) !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) * {
+  color: #FFFFFF !important;
+}
+
+[data-testid="stSidebar"] div[data-testid="stCheckbox"],
+[data-testid="stSidebar"] div[data-testid="stToggle"] {
+  background: #FFFFFF !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  padding: 7px 12px !important;
+  margin-bottom: 6px !important;
+  transition: all 0.2s ease !important;
+}
+[data-testid="stSidebar"] div[data-testid="stCheckbox"]:hover,
+[data-testid="stSidebar"] div[data-testid="stToggle"]:hover {
+  background: var(--soft) !important;
+  border-color: #B7D9FF !important;
+}
+[data-testid="stSidebar"] div[data-testid="stCheckbox"]:has(input:checked),
+[data-testid="stSidebar"] div[data-testid="stToggle"]:has(input:checked) {
+  background: var(--sky-50) !important;
+  border-color: #A9D4FF !important;
+}
+
+/* Sidebar Status & Metrics (Identical to Pharmacist App) */
+.sidebar-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 4px;
+  padding: 8px 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(34, 51, 73, 0.05);
+}
+.sidebar-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  animation: blink 1.2s infinite alternate;
+}
+@keyframes blink { from { opacity: 1; } to { opacity: 0.3; } }
+.dot-green { background-color: var(--mint) !important; }
+.dot-amber { background-color: var(--sun) !important; }
+.dot-red   { background-color: var(--red-500) !important; }
+
+.sidebar-metrics {
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sidebar-metric {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+[data-testid="stSidebar"] .sidebar-metric .material-symbols-rounded {
+  color: var(--sky-600) !important;
+}
+
+/* =========================================================================
+   Page Header & Top Status Banner (Matches recorder.py & emr.py)
+   ========================================================================= */
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.page-header-icon {
+  font-size: 2.1rem !important;
+  color: var(--sky-600) !important;
+  background-color: var(--sky-50);
+  border: 2px solid #A9D4FF;
+  padding: 11px;
+  border-radius: 20px;
+}
+.page-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 1.65rem !important;
+  font-weight: 800 !important;
+  color: var(--text-main) !important;
+  line-height: 1.25 !important;
+}
+.page-subtitle {
+  margin: 2px 0 0 !important;
+  color: var(--grey-600);
+  font-size: 0.92rem;
+}
+
+.record-status-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  font-size: 0.86rem;
+  min-height: 58px;
+}
+.record-status-banner.ok {
+  background: var(--mint-50);
+  color: var(--mint-ink);
+  border-color: #A8EFC3;
+}
+.record-mini-stat {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 58px;
+  justify-content: center;
+}
+.record-mini-stat .label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--grey-500);
+  letter-spacing: 0.04em;
+}
+.record-mini-stat strong {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+/* =========================================================================
+   Cards, Accent Bars & Section Headers (Matches Pharmacist App)
+   ========================================================================= */
+[data-testid="stVerticalBlockBorderWrapper"] {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--line) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
+}
+
+.card-accent-bar {
+  height: 4px;
+  margin-top: -1rem;
+  margin-left: -1rem;
+  width: calc(100% + 2rem);
+  margin-bottom: 0.9rem;
+}
+.accent-blue { background: linear-gradient(90deg, var(--sky), var(--sky-500), var(--mint)); }
+.accent-teal { background: linear-gradient(90deg, var(--sky-500), var(--mint)); }
+.accent-amber { background: linear-gradient(90deg, var(--sun), var(--orange)); }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.sh-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.sh-icon span { font-size: 1.15rem !important; }
+.sh-blue { background-color: var(--sky-50); }
+.sh-blue span { color: var(--sky-600) !important; }
+.sh-teal { background-color: var(--mint-50); }
+.sh-teal span { color: var(--mint-ink) !important; }
+.sh-amber { background-color: var(--sun-50); }
+.sh-amber span { color: var(--sun-ink) !important; }
+
+.section-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+.section-sub {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--sky-600);
+  margin-left: auto;
+  background-color: var(--sky-50);
+  border: 1px solid #DDE9FF;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* =========================================================================
+   Tabs, Segmented Controls, Inputs & Buttons
+   ========================================================================= */
+[data-baseweb="tab-list"] {
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+}
+button[data-baseweb="tab"] {
+  border-radius: 999px !important;
+  padding: 8px 18px !important;
+  height: 42px;
+  background: transparent;
+  font-weight: 600;
+}
+button[data-baseweb="tab"] p {
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+}
+button[data-baseweb="tab"][aria-selected="true"] {
+  background: var(--sky-50) !important;
+}
+button[data-baseweb="tab"][aria-selected="true"] p {
+  color: var(--sky-600) !important;
+  font-weight: 800 !important;
+}
+[data-baseweb="tab-highlight"] {
+  background-color: var(--sky-500) !important;
+}
+
+[data-testid="stButtonGroup"],
+[data-testid="stButtonGroup"] > div,
+[data-testid="stSegmentedControl"],
+[data-testid="stSegmentedControl"] > div,
+[data-baseweb="button-group"] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin-top: 4px !important;
+  margin-bottom: 8px !important;
+  background: transparent !important;
+}
+
+[data-testid="stButtonGroup"] button,
+[data-testid="stSegmentedControl"] button,
+[data-baseweb="button-group"] button {
+  border-radius: 999px !important;
+  font-size: 0.9rem !important;
+  padding: 7px 16px !important;
+  margin: 0 !important;
+  border: 1px solid var(--grey-300) !important;
+  background-color: #FFFFFF !important;
+  color: var(--ink) !important;
+  transition: all 0.18s ease !important;
+}
+[data-testid="stButtonGroup"] button:hover,
+[data-testid="stSegmentedControl"] button:hover,
+[data-baseweb="button-group"] button:hover {
+  border-color: var(--sky-500) !important;
+  background-color: var(--sky-50) !important;
+}
+[data-testid="stButtonGroup"] button p,
+[data-testid="stSegmentedControl"] button p,
+[data-baseweb="button-group"] button p {
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+}
+[data-testid="stBaseButton-segmented_controlActive"],
+button[kind="segmented_controlActive"],
+[data-baseweb="button-group"] button[aria-pressed="true"],
+[data-baseweb="button-group"] button[aria-checked="true"] {
+  background: linear-gradient(90deg, var(--btn-blue), var(--btn-blue-2)) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22) !important;
+}
+[data-testid="stBaseButton-segmented_controlActive"] *,
+button[kind="segmented_controlActive"] *,
+[data-baseweb="button-group"] button[aria-pressed="true"] *,
+[data-baseweb="button-group"] button[aria-checked="true"] * {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+[data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] {
+  gap: 14px !important;
+  padding: 4px 0 8px 0 !important;
+}
+.ctrl-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+
+.stTextInput input, .stTextArea textarea, [data-baseweb="select"] > div {
+  background-color: #FFFFFF !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 14px !important;
+  font-size: 0.94rem !important;
+}
+[data-testid="stTextArea"] textarea {
+  font-family: var(--font) !important;
+  font-size: 0.95rem !important;
+  line-height: 1.65 !important;
+  background-color: var(--grey-50) !important;
+}
+
+/* Buttons — Pharmacist Portal blue gradient primary & soft sky secondary */
+button[kind="primary"],
+[data-testid="stBaseButton-primary"],
+div.stButton > button[kind="primary"] {
+  background: linear-gradient(90deg, var(--btn-blue), var(--btn-blue-2)) !important;
+  color: #FFFFFF !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  font-size: 0.94rem !important;
+  border: none !important;
+  padding: 8px 18px !important;
+  min-height: 42px;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24) !important;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, filter 0.2s ease !important;
+}
+button[kind="primary"] *,
+[data-testid="stBaseButton-primary"] * {
+  color: #FFFFFF !important;
+}
+button[kind="primary"]:hover,
+[data-testid="stBaseButton-primary"]:hover {
+  transform: translateY(-1px) !important;
+  filter: brightness(1.08) !important;
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.30) !important;
+}
+button[kind="primary"]:disabled {
+  background: var(--grey-300) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+button[kind="secondary"],
+[data-testid="stBaseButton-secondary"],
+.stDownloadButton > button {
+  border-radius: 12px !important;
+  border: 1px solid #DDE9FF !important;
+  background-color: #F7FAFF !important;
+  color: var(--ink) !important;
+  font-weight: 600 !important;
+  font-size: 0.92rem !important;
+  min-height: 42px;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s ease !important;
+}
+button[kind="secondary"]:hover,
+[data-testid="stBaseButton-secondary"]:hover,
+.stDownloadButton > button:hover {
+  background-color: var(--sky-50) !important;
+  border-color: #B7D9FF !important;
+  transform: translateY(-1px);
+}
+
+/* =========================================================================
+   Status Pills, Callouts & Chips
+   ========================================================================= */
+.status-chip, .status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.status-chip.ok, .pill-ok {
+  background: var(--mint-50);
+  color: var(--mint-ink);
+  border: 1px solid #A8EFC3;
+}
+.status-chip.new, .pill-warn {
+  background: var(--sun-50);
+  color: var(--sun-ink);
+  border: 1px solid #FFE9A8;
+}
+
+.empty-state, .record-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 150px;
+  padding: 32px 0;
+  border: 1.5px dashed var(--grey-300);
+  border-radius: 22px;
+  background: rgba(247, 250, 255, 0.8);
+  color: var(--grey-500);
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+.empty-state .material-symbols-rounded {
+  font-size: 2.2rem;
+  color: var(--grey-400);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.chip.on {
+  background: var(--sky-50);
+  color: var(--sky-600);
+  border: 1px solid #B7D9FF;
+}
+.chip.off {
+  background: var(--soft);
+  color: var(--grey-400);
+  border: 1px solid var(--line);
+  text-decoration: line-through;
+}
+.chip-hint {
+  font-size: 0.84rem;
+  color: var(--grey-500);
+}
+
+/* =========================================================================
+   Model Arena Header & Chat Bubbles (Balanced Sizing + Pharmacist Palette)
+   ========================================================================= */
+.arena-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  margin-bottom: -1px;
+  border-radius: 18px 18px 0 0;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+.arena-header.typhoon {
+  background: linear-gradient(135deg, #2E8A57, #3AAD6E);
+}
+.arena-header.typhoon_large {
+  background: linear-gradient(135deg, var(--btn-blue-2), var(--sky-500));
+}
+.lat-chip {
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF !important;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+[class*="st-key-arena_body_"], [class*="st-key-step_body_"] {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+
+.chat-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 6px 4px;
+  max-height: 540px;
+  overflow-y: auto;
+}
+.bubble-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.bubble-row.patient {
+  flex-direction: row-reverse;
+}
+.bubble-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.bubble-avatar .material-symbols-rounded {
+  font-size: 1rem;
+}
+.bubble-avatar.pharmacist {
+  background: var(--mint-50);
+  color: var(--mint-ink);
+  border: 1px solid #A8EFC3;
+}
+.bubble-avatar.patient {
+  background: var(--sky-50);
+  color: var(--sky-600);
+  border: 1px solid #B7D9FF;
+}
+.bubble-content {
+  max-width: 85%;
+  padding: 8px 13px;
+  border-radius: 14px;
+  font-size: 0.93rem;
+  line-height: 1.5;
+  box-shadow: 0 2px 6px rgba(34, 51, 73, 0.04);
+}
+.bubble-content.pharmacist {
+  background: #FFFFFF;
+  border: 1px solid #C5F2D7;
+  border-left: 3.5px solid var(--green-500);
+  border-top-left-radius: 4px;
+  color: var(--ink);
+}
+.bubble-content.patient {
+  background: linear-gradient(135deg, var(--btn-blue), var(--sky-600));
+  color: #FFFFFF !important;
+  border-top-right-radius: 4px;
+}
+.bubble-content.patient div {
+  color: #FFFFFF !important;
+}
+.bubble-speaker-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 2px;
+}
+.bubble-content.pharmacist .bubble-speaker-tag {
+  color: var(--mint-ink) !important;
+}
+.bubble-content.patient .bubble-speaker-tag {
+  color: #DCEEFF !important;
+}
+
+/* ── Drug Correction Pills ── */
+.pill-section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--grey-300);
+}
+.pill-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--grey-600);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.drug-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--mint-50);
+  border: 1px solid #A8EFC3;
+  color: var(--mint-ink);
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 3px 6px 3px 0;
+}
+.drug-pill .original-wrong {
+  text-decoration: line-through;
+  color: var(--rose-ink);
+  opacity: 0.88;
+}
+.drug-pill .arrow-sep {
+  color: var(--grey-500);
+  font-size: 0.8rem;
+}
+.drug-pill .corrected-right {
+  color: var(--mint-ink);
+  font-weight: 700;
+}
+
+/* =========================================================================
+   EMR Cards & Pharmacist Form Layout (Matches unified_app/pages/emr.py)
+   ========================================================================= */
+.emr-block-title {
+  font-weight: 800;
+  font-size: 1.05rem;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+.key-ok { font-size: 0.82rem; color: var(--mint-ink); font-weight: 700; }
+.key-miss { font-size: 0.82rem; color: var(--sun-ink); font-weight: 700; }
+
+.emr-card {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 15px 18px;
+  box-shadow: var(--shadow-card);
+  height: 100%;
+}
+.emr-card.err {
+  border-color: #FFC7D0;
+  background: var(--rose-50);
+}
+.emr-card-title { font-weight: 800; font-size: 1.04rem; color: var(--ink); }
+.emr-card-model { font-family: var(--mono); font-size: 0.8rem; color: var(--grey-500); margin-bottom: 6px; word-break: break-all; }
+.emr-badges { min-height: 24px; margin-bottom: 4px; }
+.emr-badge { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin-right: 6px; }
+.emr-badge.fast { background: var(--mint-50); color: var(--mint-ink); border: 1px solid #A8EFC3; }
+.emr-badge.full { background: var(--sky-50); color: var(--sky-600); border: 1px solid #B7D9FF; }
+.emr-badge.cache { background: var(--soft); color: var(--grey-600); border: 1px solid var(--line); }
+.emr-stats { display: flex; gap: 26px; margin: 6px 0 10px; }
+.emr-stats b { display: block; font-size: 1.4rem; font-weight: 800; color: var(--sky-600); line-height: 1.15; }
+.emr-stats small { color: var(--grey-500); font-size: 0.78rem; font-weight: 600; }
+.emr-bar { height: 8px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+.emr-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--sky-500), var(--mint)); border-radius: 999px; }
+.emr-err { color: var(--rose-ink); font-size: 0.88rem; line-height: 1.5; word-break: break-word; }
+
+.emr-field-title {
+  margin: 18px 0 8px;
+  font-weight: 800;
+  font-size: 0.98rem;
+  padding-left: 10px;
+  border-left: 4px solid var(--sky-500);
+  color: var(--ink);
+}
+.emr-cell {
+  background: #F7FAFF;
+  border: 1px solid #DDE9FF;
+  border-radius: 16px;
+  padding: 12px 15px;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--grey-800);
+  min-height: 60px;
+  height: 100%;
+}
+.emr-cell.empty {
+  background: var(--soft);
+  color: var(--grey-400);
+  border-style: dashed;
+}
+.emr-cell-model {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sky-600);
+  margin-bottom: 4px;
+}
+
+/* ── EMR Summary Card (Matches Pharmacist Portal .emr-field style) ── */
+.emr-summary-card {
+  margin-top: 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 16px 18px;
+  box-shadow: 0 6px 20px rgba(34, 51, 73, 0.05);
+}
+.emr-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.emr-head-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.emr-head-title .material-symbols-rounded {
+  font-size: 1.25rem;
+  color: var(--sky-600);
+  background: var(--sky-50);
+  padding: 6px;
+  border-radius: 999px;
+}
+.emr-model-tag {
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--mint-50);
+  color: var(--mint-ink);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #A8EFC3;
+}
+.emr-quick-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.emr-quick-item {
+  background: #F7FAFF;
+  border: 1px solid #DDE9FF;
+  border-radius: 16px;
+  padding: 10px 14px;
+}
+.emr-quick-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--grey-600);
+  margin-bottom: 5px;
+  letter-spacing: 0.03em;
+}
+.emr-quick-label .material-symbols-rounded {
+  font-size: 1rem;
+  color: var(--sky-600);
+}
+.emr-quick-val {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.emr-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.emr-tag .material-symbols-rounded {
+  font-size: 1rem;
+}
+.emr-tag.emr-badge-safe {
+  background: var(--mint-50);
+  color: var(--mint-ink);
+  border: 1px solid #A8EFC3;
+}
+.emr-tag.emr-badge-alert {
+  background: var(--rose-50);
+  color: var(--rose-ink);
+  border: 1px solid #FFC7D0;
+}
+.emr-tag.emr-badge-info {
+  background: var(--sky-50);
+  color: var(--sky-600);
+  border: 1px solid #B7D9FF;
+}
+.emr-tag-empty {
+  color: var(--grey-400);
+  font-style: italic;
+  font-size: 0.85rem;
+}
+.emr-box-row {
+  margin-top: 10px;
+  background: #F7FAFF;
+  border: 1px solid #DDE9FF;
+  border-radius: 16px;
+  padding: 11px 14px;
+}
+.emr-box-row.assessment {
+  border-left: 4px solid var(--sky-500);
+}
+.emr-box-row.plan {
+  background: var(--mint-50);
+  border-color: #A8EFC3;
+  border-left: 4px solid var(--green-500);
+}
+.emr-box-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--grey-600);
+  margin-bottom: 6px;
+  letter-spacing: 0.03em;
+}
+.emr-box-label .material-symbols-rounded {
+  font-size: 1.05rem;
+  color: var(--sky-600);
+}
+.emr-box-row.plan .emr-box-label,
+.emr-box-row.plan .emr-box-label .material-symbols-rounded {
+  color: var(--mint-ink);
+}
+.emr-box-val {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--grey-800);
+}
+.emr-box-val.empty {
+  color: var(--grey-400);
+  font-style: italic;
+}
+.emr-empty-box {
+  padding: 16px;
+  text-align: center;
+  color: var(--grey-500);
+  font-size: 0.9rem;
+  border: 1.5px dashed var(--grey-300);
+  border-radius: 16px;
+  margin-top: 10px;
+}
+
+/* Expander styling to match Pharmacist App */
+div[data-testid="stExpander"] details,
+div[data-testid="stExpander"] {
+  border-radius: 18px !important;
+  border: 1px solid var(--line) !important;
+  background-color: #FFFFFF !important;
+}
+div[data-testid="stExpander"] summary p {
+  font-size: 0.93rem !important;
+  font-weight: 700 !important;
+  color: var(--ink) !important;
+}

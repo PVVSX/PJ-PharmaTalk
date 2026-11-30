@@ -1,0 +1,69 @@
+# ───────────────────────────────────────────────────────────────
+#  PharmaLog AI — .gitignore
+#  ห้ามลบบรรทัดในหมวด "ความลับ" และ "ข้อมูลผู้ป่วย" ออกเด็ดขาด
+# ───────────────────────────────────────────────────────────────
+
+# ── ความลับ: API keys และ credentials ──────────────────────────
+.groq_api_key
+.gemini_api_key
+.dashscope_api_key
+.*_api_key
+*_api_key
+serviceAccountKey.json
+**/serviceAccountKey.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+
+# ── ข้อมูลผู้ป่วย: เสียง บทสนทนา และผลการใช้งานจริง ─────────────
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.webm
+test_audio/
+record/
+ground_truth/
+result_record/
+docs/screens/
+docs/thesis/
+docs/reports/
+
+# ── ฐานข้อมูลและ log ที่เกิดจากการใช้งาน ────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+logs/
+core_api/temp_audio/
+core_api/api_queue.db
+lab/cache/
+lab/cache_emr/
+
+# ── โมเดลขนาดใหญ่ (ดาวน์โหลดใหม่ได้จาก Hugging Face) ────────────
+models/
+*.nemo
+*.ckpt
+*.safetensors
+
+# ── ชุดไฟล์ offline / สำรอง ────────────────────────────────────
+pharmalog_offline_assets/
+pharmatalk_offline_assets/
+*_offline_assets.zip
+_backup_before_*/
+
+# ── Python ────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+env/
+
+# ── เครื่องมือและระบบปฏิบัติการ ─────────────────────────────────
+.DS_Store
+.claude/settings.local.json
+.streamlit/secrets.toml
+
+# Tigris object storage credentials
+.tigris_credentials
