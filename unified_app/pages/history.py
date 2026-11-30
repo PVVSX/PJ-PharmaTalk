@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Page — History (ประวัติข้อมูล Cloud) — v2 Improved UX"""
+"""Page — History (ประวัติข้อมูล) — อ่านจากฐานข้อมูลในเครื่องผ่าน Core API"""
 from __future__ import annotations
 
 import html as html_lib
@@ -15,10 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from core_api.firebase_config import get_firestore_client
 from unified_app.modules.task_api import list_tasks
-import firebase_admin
-from firebase_admin import storage
 
 # ── Constants ────────────────────────────────────────────────────────────────
 TZ_BKK = timezone(timedelta(hours=7))
@@ -163,24 +160,9 @@ def _render_record_card(rec: dict) -> None:
         # Audio player
         local_wav = (ROOT / "record" / "audio" / audio_filename) if audio_filename else None
         if local_wav is not None and local_wav.exists():
-            # Kept on this machine by the recorder, so playback works with the cloud switched off.
             st.audio(str(local_wav))
-        elif audio_filename and firebase_admin._apps:
-            try:
-                bucket = storage.bucket()
-                blob = bucket.blob(f"recordings/{audio_filename}")
-                if not blob.exists() and "_" in audio_filename:
-                    alt_name = audio_filename.split("_", 1)[1]
-                    alt_blob = bucket.blob(f"recordings/{alt_name}")
-                    if alt_blob.exists():
-                        blob = alt_blob
-                if blob.exists():
-                    url = blob.generate_signed_url(expiration=timedelta(hours=1))
-                    st.audio(url)
-                else:
-                    st.caption("ไม่มีไฟล์เสียงบน Cloud Storage (หรือระบบกำลังอัปโหลด)")
-            except Exception as e:
-                st.caption(f"ไม่สามารถโหลดไฟล์เสียงได้: {e}")
+        elif audio_filename:
+            st.caption("ไม่มีไฟล์เสียงในเครื่องแล้ว (อาจถูกลบไปหลังประมวลผลเสร็จ)")
 
         # Expandable: Raw STT
         if has_stt:
@@ -233,8 +215,8 @@ def _render_record_card(rec: dict) -> None:
 # ══════════════════════════════════════════════════════════════════════════════
 #  PAGE HEADER
 # ══════════════════════════════════════════════════════════════════════════════
-db = get_firestore_client()
-LOCAL_MODE = db is None   # cloud off (PHARMALOG_DISABLE_CLOUD=1) or Firebase not configured
+# เวชระเบียนเก็บในเครื่องอย่างเดียว ไม่มีฐานข้อมูลบนคลาวด์แล้ว
+LOCAL_MODE = True
 
 st.markdown(f"""
 <div class="page-header">
@@ -249,8 +231,8 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 if LOCAL_MODE:
-    st.info("กำลังอ่านจากฐานข้อมูลในเครื่อง เนื่องจากการบันทึกขึ้น Cloud ถูกปิดอยู่ "
-            "(ข้อมูลผู้รับบริการไม่ถูกส่งออกนอกเครื่อง)", icon=":material/storage:")
+    st.info("เวชระเบียนเก็บอยู่ในเครื่องร้านเท่านั้น ข้อมูลผู้รับบริการไม่ถูกส่งออกนอกเครื่อง",
+            icon=":material/storage:")
 
 # ══════════════════════════════════════════════════════════════════════════════
 #  FILTER CONTROLS
@@ -325,28 +307,10 @@ def _from_core_api(limit: int = 300) -> list[dict]:
 
 
 records = []
-if LOCAL_MODE:
-    try:
-        records = _from_core_api()
-    except Exception as e:
-        st.error(f"อ่านประวัติจากเครื่องไม่สำเร็จ (Core API พอร์ต 8080 ทำงานอยู่หรือไม่): {e}")
-else:
-    try:
-        query = (
-            db.collection("patients_emr")
-            .order_by("created_at", direction="DESCENDING")
-            .limit(300)
-        )
-        raw_docs = list(query.stream())
-    except Exception as e:
-        st.error(f"เกิดข้อผิดพลาดในการดึงข้อมูล: {e}")
-        raw_docs = []
-
-    # Pre-process into dicts
-    for doc in raw_docs:
-        d = doc.to_dict()
-        d["_id"] = doc.id
-        records.append(d)
+try:
+    records = _from_core_api()
+except Exception as e:
+    st.error(f"อ่านประวัติจากเครื่องไม่สำเร็จ (Core API พอร์ต 8080 ทำงานอยู่หรือไม่): {e}")
 
 # ══════════════════════════════════════════════════════════════════════════════
 #  CLIENT-SIDE FILTERING

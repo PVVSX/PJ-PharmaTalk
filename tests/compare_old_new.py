@@ -33,7 +33,6 @@ if str(ROOT / "tests") not in sys.path:
     sys.path.insert(0, str(ROOT / "tests"))
 
 # Rule 3: never write to the cloud from a benchmark run.
-os.environ.setdefault("PHARMALOG_DISABLE_CLOUD", "1")
 
 OUT_DIR = ROOT / "logs" / "compare"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -487,7 +486,7 @@ def run_e6() -> None:
 # ══════════════════════════════════════════════════════════════════════ E4
 def run_e4() -> None:
     """New system end to end: run the project's own e2e_check and copy its report in."""
-    env = dict(os.environ, PHARMALOG_DISABLE_CLOUD="1", PHARMALOG_STT_ENGINE="whisper",
+    env = dict(os.environ, PHARMALOG_STT_ENGINE="whisper",
                PHARMALOG_ROLE_RULES="1", PHARMALOG_WHISPER_DTYPE="float32")
     log("E4: running tests/e2e_check.py (ports 8500 and 8080 must be free)")
     r = subprocess.run([sys.executable, str(ROOT / "tests" / "e2e_check.py")],

@@ -48,7 +48,7 @@ python -m pip install --upgrade pip wheel setuptools
 
 # 3) ติดตั้งแพ็กเกจหลัก
 echo "--- installing base packages"
-pip install fastapi uvicorn sqlalchemy python-multipart firebase-admin groq requests \
+pip install fastapi uvicorn sqlalchemy python-multipart groq boto3 requests \
   streamlit streamlit-autorefresh pythainlp python-crfsuite fpdf2 uharfbuzz soundfile librosa numpy pandas openpyxl matplotlib \
   transformers accelerate
 BASE_RC=$?
@@ -65,7 +65,7 @@ echo "NEMO_INSTALL_RC=$NEMO_RC"
 echo "--- import check"
 python - <<'PYEOF'
 import importlib
-for m in ["fastapi","uvicorn","sqlalchemy","firebase_admin","groq","streamlit","streamlit_autorefresh","pythainlp","fpdf","torch","nemo.collections.asr"]:
+for m in ["fastapi","uvicorn","sqlalchemy","groq","streamlit","streamlit_autorefresh","pythainlp","fpdf","torch","nemo.collections.asr"]:
     try:
         mod=importlib.import_module(m); print("IMPORT_OK", m, getattr(mod,"__version__",""))
     except Exception as e:

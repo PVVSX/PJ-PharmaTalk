@@ -1,7 +1,6 @@
 #!/bin/bash
 # Whisper vs Realtime ablation (ผลลง logs/compare/ablation/, รันซ้ำจะทำต่อจากเดิม). ปิด Cloud เสมอ ไม่อัปโหลดเสียงจริง
 cd "$(dirname "$0")"
-export PHARMALOG_DISABLE_CLOUD=1
 export PHARMALOG_WHISPER_DEVICE=${PHARMALOG_WHISPER_DEVICE:-mps}   # ให้ตรงกับรอบ E1 (MPS, float32)
 export PHARMALOG_WHISPER_DTYPE=${PHARMALOG_WHISPER_DTYPE:-float32}
 export PYTORCH_ENABLE_MPS_FALLBACK=1

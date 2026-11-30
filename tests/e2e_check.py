@@ -12,7 +12,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-os.environ["PHARMALOG_DISABLE_CLOUD"] = "1"      # never write to Firestore/Storage during tests
 os.environ["PHARMALOG_CONSENT_TTL"] = "6"        # short TTL so expiry can be tested
 os.environ["PHARMALOG_RECORDING_MAX_S"] = "8"    # short so an abandoned recording (closed browser) can be tested
 LOGS = ROOT / "logs"; LOGS.mkdir(exist_ok=True)

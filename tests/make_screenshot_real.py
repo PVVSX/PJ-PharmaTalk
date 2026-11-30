@@ -6,7 +6,6 @@
 """
 import json, os, socket, subprocess, sys, time, urllib.request
 from pathlib import Path
-os.environ["PHARMALOG_DISABLE_CLOUD"] = "1"
 os.environ["PHARMALOG_STT_ENGINE"] = "realtime"
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "core_api"))

@@ -1,5 +1,6 @@
 """
 PharmaLog Core API (port 8080): queue -> speech-to-text -> pharmacy dictionary -> EMR extraction.
+Results are stored locally in api_queue.db only; audio is backed up to object storage on request.
 
 Endpoints
   GET  /health                 engine/model status
@@ -38,7 +39,6 @@ from unified_app.modules.emr_groq import EMR_FIELDS, extract_emr  # noqa: E402
 import unified_app.modules.emr_groq as emr_groq  # noqa: E402  (module handle for /config)
 
 from database import SessionLocal, TaskTracker, utcnow  # noqa: E402
-from firebase_config import cloud_disabled, get_firestore_client  # noqa: E402
 import storage_s3  # noqa: E402  (S3-compatible audio backup, explicit action only)
 
 MAX_UPLOAD_MB = float(os.environ.get("PHARMALOG_MAX_UPLOAD_MB", "300"))
@@ -78,20 +78,6 @@ def get_db():
         db.close()
 
 
-def _fs_write(task_id: str, data: Dict[str, Any], merge: bool = True) -> None:
-    """Best-effort Firestore write (skipped when PHARMALOG_DISABLE_CLOUD=1 or no credentials)."""
-    client = get_firestore_client()
-    if not client:
-        return
-    try:
-        from firebase_admin import firestore
-        if "created_at" in data and data["created_at"] is None:
-            data["created_at"] = firestore.SERVER_TIMESTAMP
-        client.collection("patients_emr").document(task_id).set(data, merge=merge)
-    except Exception as exc:
-        print(f"[Firestore] write failed for {task_id}: {exc}")
-
-
 def _set(db: Session, task: TaskTracker, **fields) -> None:
     for k, v in fields.items():
         setattr(task, k, v)
@@ -114,7 +100,6 @@ async def health_check():
         "stt_model": asr_recognizer.model_name,
         "stt_device": asr_recognizer.device,
         "stt_error": asr_recognizer.load_error,
-        "cloud_enabled": not cloud_disabled(),
         "role_rules": bool(emr_groq.USE_ROLE_RULES),
         "audio_storage": storage_s3.storage_status(),
     }
@@ -149,7 +134,6 @@ async def process_audio_task(task_id: str) -> None:
                 detail = await run_in_threadpool(asr_recognizer.transcribe_detailed, task.audio_path)
             except Exception as exc:
                 _set(db, task, status="ERROR", error_message=f"STT Failed: {exc}")
-                _fs_write(task_id, {"status": "STT_ERROR", "error_message": task.error_message})
                 return
             if not detail["raw_text"].strip():
                 _set(db, task, status="ERROR", error_message="STT Failed: ไม่พบเสียงพูดในไฟล์เสียง")
@@ -157,10 +141,6 @@ async def process_audio_task(task_id: str) -> None:
             meta = {k: detail[k] for k in ("engine", "model", "device", "duration_s", "elapsed_s", "chunks", "speech_chunks", "segments", "changes")}
             _set(db, task, status="STT_DONE", stt_text=detail["text"], raw_stt_text=detail["raw_text"],
                  stt_meta=json.dumps(meta, ensure_ascii=False))
-            _fs_write(task_id, {"task_id": task_id, "stt_text": task.stt_text, "raw_stt_text": task.raw_stt_text,
-                                "stt_engine": detail["engine"], "emr_data": {}, "audio_filename": task.audio_filename,
-                                "consent_id": task.consent_id, "source": task.source, "created_at": None,
-                                "status": "EMR_PROCESSING"})
 
         # ---------------- Step 2: EMR extraction with a bounded retry
         attempts = 2
@@ -169,7 +149,6 @@ async def process_audio_task(task_id: str) -> None:
                 _set(db, task, status="EMR_PROCESSING")
                 emr = await run_in_threadpool(extract_emr, task.stt_text)
                 _set(db, task, status="COMPLETED", emr_json=json.dumps(emr, ensure_ascii=False), error_message=None)
-                _fs_write(task_id, {"emr_data": emr, "status": "COMPLETED"})
                 break
             except Exception as exc:
                 print(f"[EMR] task {task_id} attempt {attempt + 1}/{attempts} failed: {type(exc).__name__}: {exc}", flush=True)
@@ -179,7 +158,6 @@ async def process_audio_task(task_id: str) -> None:
                     await asyncio.sleep(10)
                 else:
                     _set(db, task, status="ERROR", error_message=f"EMR Failed: {str(exc)[:500]}")
-                    _fs_write(task_id, {"status": "EMR_ERROR", "error_message": task.error_message})
 
         # Keep the audio until the task has fully succeeded, so a failed task can be retried.
         if task.status == "COMPLETED" and task.audio_path and os.path.exists(task.audio_path):
@@ -289,7 +267,6 @@ async def confirm_task(task_id: str, body: ConfirmModel, db: Session = Depends(g
         raise HTTPException(409, "ยืนยันได้หลังประมวลผลเสร็จเท่านั้น")
     emr = {f: str(body.emr.get(f, "-") or "-") for f in EMR_FIELDS}
     _set(db, task, confirmed_emr_json=json.dumps(emr, ensure_ascii=False), confirmed_at=utcnow())
-    _fs_write(task_id, {"confirmed_emr": emr, "confirmed_at": task.confirmed_at})
     return {"task_id": task_id, "confirmed_at": task.confirmed_at}
 
 

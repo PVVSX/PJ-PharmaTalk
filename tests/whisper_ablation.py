@@ -7,12 +7,10 @@ Same audio, same chunks, same normalisation/CER. Only Whisper decoding / chunk f
   D  C + post-filter of hallucinated chunk text (compression ratio / chars-per-second)
   RC realtime + the same chunk filter as C   (fairness control)
 Results: logs/compare/ablation/<arm>.jsonl (resumable), summary: logs/compare/ablation/SUMMARY.md
-Run (cloud off, real audio stays local):  PHARMALOG_DISABLE_CLOUD=1 python tests/whisper_ablation.py [--arms B C D RC] [--limit N]
 Public-clip sanity check: --public-dir DIR (pairs NAME.wav + NAME.txt), results arm names get suffix _pub."""
 from __future__ import annotations
 import argparse, json, os, re, sys, time, zlib, statistics as st
 from pathlib import Path
-os.environ.setdefault("PHARMALOG_DISABLE_CLOUD", "1")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "tests"))
 OUT = ROOT / "logs" / "compare" / "ablation"; OUT.mkdir(parents=True, exist_ok=True)

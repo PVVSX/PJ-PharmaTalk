@@ -2,7 +2,6 @@
 """Realtime: ตัดช่วง ≤25 วินาที เทียบกับถอดทั้งไฟล์ (เฉพาะไฟล์ ≤130 วินาทีใน 22 ไฟล์) -> logs/compare/whole_vs_chunk.json  ปิด Cloud เสมอ"""
 import os, sys, json, time
 from pathlib import Path
-os.environ.setdefault("PHARMALOG_DISABLE_CLOUD", "1")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "tests"))
 import soundfile as sf

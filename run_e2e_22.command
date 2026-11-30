@@ -1,7 +1,6 @@
 #!/bin/bash
 # e2e รอบ 22 ไฟล์ (ตัด 3 ไฟล์ที่เฉลยไม่ครบ) — ใช้ Typhoon ASR Realtime, ปิด Cloud เสมอ, ไม่อัปโหลดเสียงจริง
 cd "$(dirname "$0")"
-export PHARMALOG_DISABLE_CLOUD=1
 export PHARMALOG_STT_ENGINE=realtime
 export E2E_EXCLUDE=2025-10-13_10-30-58,2025-10-10_11-24-57,2025-10-13_16-19-36
 export PYTORCH_ENABLE_MPS_FALLBACK=1

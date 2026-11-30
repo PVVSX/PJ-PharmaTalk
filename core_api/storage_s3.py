@@ -1,15 +1,12 @@
 """
 S3-compatible object storage for PharmaLog audio files (Tigris by default).
 
-Why S3 and not the Firebase SDK: every provider in this class speaks the same API, so moving
-between Tigris, Backblaze B2, Cloudflare R2, a self-hosted MinIO or AWS is an env change, not
-a code change. Firebase Storage stays untouched in firebase_config.py for Firestore use.
+Every provider in this class speaks the same API, so moving between Tigris, Backblaze B2,
+Cloudflare R2, a self-hosted MinIO or AWS is an env change, not a code change.
 
-Switches (PHARMALOG_DISABLE_STORAGE is deliberately separate from PHARMALOG_DISABLE_CLOUD, so
-medical records can stay off Firestore while the pharmacist is still allowed to back up audio):
-    PHARMALOG_DISABLE_STORAGE = 1 -> every upload refused
-                              = 0 -> uploads allowed
-                            unset -> follow PHARMALOG_DISABLE_CLOUD
+Switch:
+    PHARMALOG_DISABLE_STORAGE = 0 -> uploads allowed
+                        1 or unset -> every upload refused (safe default)
 Credentials come from the environment, or from .tigris_credentials in the project root.
 
 Uploading is ALWAYS an explicit pharmacist action (docs/PLAN_CLOUD_UPLOAD.md section 1 and
@@ -48,13 +45,8 @@ def _setting(name: str, default: str = "") -> str:
 
 
 def storage_disabled() -> bool:
-    v = os.environ.get("PHARMALOG_DISABLE_STORAGE", "").strip().lower()
-    if v in ("1", "true", "yes"):
-        return True
-    if v in ("0", "false", "no"):
-        return False
-    from firebase_config import cloud_disabled  # unset -> follow the Firestore switch
-    return cloud_disabled()
+    """Uploads are off unless explicitly turned on, so patient audio never leaves by accident."""
+    return os.environ.get("PHARMALOG_DISABLE_STORAGE", "").strip().lower() not in ("0", "false", "no")
 
 
 def storage_configured() -> bool:

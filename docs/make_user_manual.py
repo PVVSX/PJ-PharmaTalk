@@ -135,7 +135,6 @@ def build():
     pdf.section(3, "ตั้งค่าที่สำคัญ (pharmalog.env)", "Settings", "")
     pdf.table(["ตัวแปร", "ค่าเริ่มต้น", "", "ความหมาย"],
               [["PHARMALOG_STT_ENGINE", "realtime", "", "realtime = Typhoon ASR Realtime (ค่าหลัก) / whisper = Typhoon Whisper Large v3 (RAM 16 GB+)"],
-               ["PHARMALOG_DISABLE_CLOUD", "(ว่าง)", "", "1 = ไม่เขียน Firestore — ต้องตั้งทุกครั้งที่ทดสอบ"],
                ["PHARMALOG_CONSENT_TTL", "120", "", "วินาทีที่ consent ใช้ได้ก่อนเริ่มอัด"],
                ["PHARMALOG_RECORDING_MAX_S", "1800", "", "ปลดสถานะกำลังอัดที่ค้าง (ปิดเบราว์เซอร์กลางคัน)"],
                ["PHARMALOG_ROLE_RULES", "1", "", "ใช้กฎตรวจผู้พูดเสริม LLM"]],
@@ -177,7 +176,7 @@ def build():
 
     pdf.section(7, "การทดสอบและความปลอดภัย", "Verification & Security", "")
     pdf.code(["$ python tests/stt_compare.py        # เทียบโมเดลถอดเสียง",
-              "$ PHARMALOG_DISABLE_CLOUD=1 python tests/e2e_check.py   # ทดสอบทั้งระบบ → logs/e2e_report.md"])
+              "$ python tests/e2e_check.py           # ทดสอบทั้งระบบ -> logs/e2e_report.md"])
     pdf.para("ห้ามขึ้น Cloud ระหว่างทดสอบ  •  ห้าม commit ไฟล์เสียง (*.wav), ฐานข้อมูล (*.db), .groq_api_key, .gemini_api_key, serviceAccountKey.json  "
              "•  ไฟล์เสียงและเฉลยใน ground_truth/ เป็นข้อมูลจริงของผู้รับบริการ", size=8, color=AMBER, bold=True)
     pdf.output(str(OUT))

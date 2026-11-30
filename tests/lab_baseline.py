@@ -3,10 +3,9 @@
   Realtime : lab.run_raw_typhoon        (บีบช่วงเงียบ >1.2s -> 0.4s, ถอดทั้งไฟล์, NeMo บน MPS ถ้ามี)
   Whisper  : lab.run_raw_typhoon_large  (บีบช่วงเงียบ, HF pipeline chunk 30s/stride 4s, no_repeat_ngram 4, rep_penalty 1.15, CPU fp32 ตามค่า lab)
 เฉลย/ตัวทำให้เป็นมาตรฐาน/CER ใช้ของ tests/stt_compare.py เดียวกับรอบก่อน  ผลลง logs/compare/lab_baseline/{RT,WH}.jsonl (ทำต่อจากเดิมได้)
-รัน: PHARMALOG_DISABLE_CLOUD=1 python tests/lab_baseline.py [--models RT WH] [--limit N]"""
+รัน: python tests/lab_baseline.py [--models RT WH] [--limit N]"""
 import argparse, json, os, sys, time
 from pathlib import Path
-os.environ.setdefault("PHARMALOG_DISABLE_CLOUD", "1")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests")); sys.path.insert(0, str(ROOT / "lab"))
 OUT = ROOT / "logs" / "compare" / "lab_baseline"; OUT.mkdir(parents=True, exist_ok=True)

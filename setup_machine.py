@@ -30,13 +30,6 @@ def main():
 
     # 2. Firebase Service Account
     print("[2] ตรวจสอบไฟล์ฐานข้อมูล Firebase (serviceAccountKey.json)")
-    firebase_path = "serviceAccountKey.json"
-    core_firebase_path = os.path.join("core_api", "serviceAccountKey.json")
-    if os.path.exists(firebase_path) or os.path.exists(core_firebase_path):
-        print("[OK] พบไฟล์ serviceAccountKey.json แล้ว พร้อมเชื่อมต่อ Cloud!")
-    else:
-        print("[Notice] ยังไม่มีไฟล์ serviceAccountKey.json")
-        print("วิธีแก้: นำไฟล์ serviceAccountKey.json วางไว้ที่โฟลเดอร์ core_api/ หรือแตกไฟล์ offline assets")
 
     print("\n" + "="*60)
     print("[Completed] การตั้งค่าเบื้องต้นเสร็จสิ้น")

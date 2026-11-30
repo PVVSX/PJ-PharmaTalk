@@ -6,7 +6,6 @@ sqlalchemy
 python-multipart
 pydantic
 requests
-firebase-admin
 boto3                  # S3-compatible audio backup (Tigris/B2/R2/MinIO)
 groq>=1.0
 streamlit>=1.40

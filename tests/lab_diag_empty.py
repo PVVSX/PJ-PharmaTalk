@@ -2,7 +2,6 @@
 """ตรวจว่าทำไม Realtime ตามวิธีของ lab ถอดไม่ออกในบางไฟล์ (อ่านอย่างเดียว ไม่แก้ระบบ) -> logs/compare/lab_baseline/diag_empty.txt"""
 import os, sys, tempfile, time
 from pathlib import Path
-os.environ.setdefault("PHARMALOG_DISABLE_CLOUD", "1")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests")); sys.path.insert(0, str(ROOT / "lab"))
 import numpy as np, soundfile as sf

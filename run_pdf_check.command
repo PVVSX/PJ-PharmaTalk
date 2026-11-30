@@ -1,7 +1,6 @@
 #!/bin/bash
 # ตรวจเฉพาะ PDF Thai text shaping (ต้องมี uharfbuzz ตาม requirements.txt) — ปิดคลาวด์
 cd "$(dirname "$0")"
-export PHARMALOG_DISABLE_CLOUD=1
 PY=/Library/Frameworks/Python.framework/Versions/3.14/bin/python3; [ -x "$PY" ] || PY=python3
 "$PY" -c "import uharfbuzz" 2>/dev/null && echo "uharfbuzz: มีอยู่แล้ว" || { echo "uharfbuzz: ไม่มี → ติดตั้ง"; "$PY" -m pip install uharfbuzz; }
 "$PY" - <<'PYEOF' 2>&1 | tee logs/pdf_check.txt
