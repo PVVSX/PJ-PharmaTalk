@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
 RECORD_DIR = ROOT / "record"
 
 from unified_app.modules.emr_groq import check_credentials
-from unified_app.modules.task_api import get_core_health
+from unified_app.modules.task_api import get_core_health, list_tasks
 
 # ══════════════════════════════════════════════════════════════════════════════
 #  PAGE CONFIG
@@ -126,7 +126,10 @@ with st.sidebar:
 # ── Sidebar footer metrics ──
 with st.sidebar:
     st.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
-    stt_count = len(list((RECORD_DIR / "stt").glob("*_stt.txt"))) if (RECORD_DIR / "stt").exists() else 0
+    try:
+        stt_count = sum(1 for t in list_tasks(200) if t.get("status") == "COMPLETED")
+    except Exception:
+        stt_count = len(list((RECORD_DIR / "stt").glob("*_stt.txt"))) if (RECORD_DIR / "stt").exists() else 0
     st.markdown(f"""
     <div class="sidebar-metrics">
       <div class="sidebar-metric">

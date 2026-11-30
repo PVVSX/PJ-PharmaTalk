@@ -140,13 +140,22 @@ with t4R:
         </div>
         """, unsafe_allow_html=True)
         
-        try:
-            _h = get_core_health()
-        except Exception:
-            _h = {}
+        _h = core_health if 'core_health' in locals() and isinstance(core_health, dict) else {}
+        if not _h:
+            try:
+                _h = get_core_health()
+            except Exception:
+                _h = {}
+        _st_info = _h.get("audio_storage") or {}
+        if _st_info.get("enabled"):
+            _storage_label = f"พร้อมใช้งาน ({_st_info.get('bucket') or 'S3'})"
+        elif _st_info.get("disabled"):
+            _storage_label = "ปิดอยู่ (PHARMALOG_DISABLE_STORAGE=1)"
+        else:
+            _storage_label = "ยังตั้งค่าไม่ครบ"
         _rows = [
             ("โมเดลถอดเสียงที่ใช้", f"{_h.get('stt_model', '-')} ({_h.get('stt_engine', '-')}, {_h.get('stt_device', '-')})"),
-            ("บันทึกผลขึ้น Cloud (Firestore)", "เปิด" if _h.get("cloud_enabled") else "ปิด"),
+            ("ระบบสำรองไฟล์เสียง (S3 Storage)", _storage_label),
         ]
         for _k, _v in _rows:
             st.markdown(f"""

@@ -47,7 +47,6 @@ try:
 except Exception:
     core_health = {}
 core_ready = bool(core_health.get("asr_loaded"))
-cloud_on = bool(core_health.get("cloud_enabled"))
 
 c1, c2, c3 = st.columns([2, 1, 1], gap="small")
 with c1:
@@ -122,9 +121,8 @@ def render_task_progress(task_id: str) -> bool:
                                 task_id=task_id, audio_filename=task.get("audio_filename"))
             if not ok:
                 st.warning(f"บันทึกการปิดงานในระบบยินยอมไม่สำเร็จ: {msg}")
-    where = "และบันทึกผลขึ้นฐานข้อมูล Cloud (Firestore) แล้ว" if cloud_on else "(เก็บในเครื่องเท่านั้น ระบบ Cloud ปิดอยู่)"
     _callout("success", "check_circle", "ถอดเสียงและสรุปเวชระเบียนเสร็จแล้ว",
-             f"{where} — ไฟล์เสียงเก็บไว้ในเครื่อง กด 'อัปโหลด Cloud' ทางขวาถ้าต้องการสำรองเสียง "
+             "บันทึกผลไว้ในเครื่องเรียบร้อย — ไฟล์เสียงเก็บไว้ในเครื่อง กด 'สำรองไฟล์เสียง' ทางขวาถ้าต้องการสำรองเสียง "
              "จากนั้นไปที่หน้า <b>วิเคราะห์ EMR</b> เพื่อตรวจทานและยืนยัน")
     if st.button("บันทึกผู้ป่วยรายใหม่", icon=":material/person_add:", type="primary", use_container_width=True):
         _reset_for_next_patient(); st.rerun()
@@ -199,9 +197,12 @@ def render_recorder() -> None:
                 if st.button("ส่งไฟล์นี้ไปประมวลผล", icon=":material/send:", type="primary",
                              use_container_width=True, key="bo_upload_send"):
                     try:
-                        st.session_state.audio_task_id = queue_audio(data, up.name, consent_id=None,
+                        safe_up_name = Path(up.name).name
+                        saved_up_path = AUDIO_DIR / safe_up_name
+                        saved_up_path.write_bytes(data)
+                        st.session_state.audio_task_id = queue_audio(data, safe_up_name, consent_id=None,
                                                                      source="backoffice")
-                        st.session_state.last_saved_path = None
+                        st.session_state.last_saved_path = str(saved_up_path)
                         st.session_state.audio_key_counter = st.session_state.get("audio_key_counter", 0) + 1
                         st.rerun()
                     except Exception as exc:
